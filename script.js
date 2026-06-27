@@ -122,4 +122,57 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // 5. FormSubmit AJAX for Booking Form
+    const bookingForm = document.getElementById('booking-form');
+    const formStatus = document.getElementById('form-status');
+
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = bookingForm.querySelector('.submit-btn');
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(bookingForm);
+            
+            fetch("https://formsubmit.co/ajax/cmefkimminsguesthouse@outlook.com", {
+                method: "POST",
+                headers: { 
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    formStatus.style.display = 'block';
+                    formStatus.style.color = '#1ebe57';
+                    formStatus.textContent = 'Thank you! Your booking request has been sent successfully.';
+                    bookingForm.reset();
+                } else {
+                    formStatus.style.display = 'block';
+                    formStatus.style.color = 'red';
+                    formStatus.textContent = 'Oops! There was a problem sending your request. Please try again later.';
+                }
+            })
+            .catch(error => {
+                formStatus.style.display = 'block';
+                formStatus.style.color = 'red';
+                formStatus.textContent = 'Oops! There was a network error. Please try again later.';
+                console.log(error);
+            })
+            .finally(() => {
+                submitBtn.textContent = originalBtnText;
+                submitBtn.disabled = false;
+                
+                // Hide status after 5 seconds
+                setTimeout(() => {
+                    formStatus.style.display = 'none';
+                }, 5000);
+            });
+        });
+    }
 });
